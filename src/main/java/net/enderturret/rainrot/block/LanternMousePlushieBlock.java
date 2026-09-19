@@ -1,0 +1,104 @@
+package net.enderturret.rainrot.block;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition.Builder;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public class LanternMousePlushieBlock extends WaterloggableHorizontalDirectionalBlock {
+
+	public static final EnumProperty<LanternMousePart> PART = EnumProperty.create("part", LanternMousePart.class);
+	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+
+	private static final VoxelShape[] SHAPES = {
+			box(5, 0, 5, 11, 16, 11), // Hanging
+			box(7, 0, 7, 9, 16, 9), // Tail
+			box(5, 0, 5, 11, 11, 11) // Floor
+	};
+
+	public LanternMousePlushieBlock(Properties properties) {
+		super(properties);
+		registerDefaultState(defaultBlockState().setValue(PART, LanternMousePart.FLOOR_MOUSE).setValue(POWERED, false));
+	}
+
+	@Override
+	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+		return SHAPES[state.getValue(PART).ordinal()];
+	}
+
+	@Override
+	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+		BlockState base = super.getStateForPlacement(ctx).setValue(POWERED, false);
+
+		switch (ctx.getClickedFace()) {
+			case UP -> base = base.setValue(PART, LanternMousePart.FLOOR_MOUSE);
+			case DOWN -> base = base.setValue(PART, LanternMousePart.HANGING_MOUSE);
+			default -> {
+				final BlockState upState = ctx.getLevel().getBlockState(ctx.getClickedPos().above());
+				if (upState.getBlock() instanceof LanternMousePlushieBlock && upState.getValue(PART) != LanternMousePart.FLOOR_MOUSE)
+					base = base.setValue(PART, LanternMousePart.HANGING_MOUSE);
+				else
+					base = base.setValue(PART, LanternMousePart.FLOOR_MOUSE);
+			}
+		}
+
+		return base;
+	}
+
+	@Override
+	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+		if (state.getValue(PART) != LanternMousePart.HANGING_MOUSE) return;
+
+		final BlockState upperState = level.getBlockState(pos.above());
+		if (upperState.getBlock() instanceof LanternMousePlushieBlock && upperState.getValue(PART) == LanternMousePart.HANGING_MOUSE)
+			level.setBlockAndUpdate(pos.above(), upperState.setValue(PART, LanternMousePart.TAIL));
+	}
+
+	@Override
+	protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+		if (state.getValue(PART) == LanternMousePart.TAIL) {
+			final BlockState lowerState = level.getBlockState(pos.below());
+			if (!(lowerState.getBlock() instanceof LanternMousePlushieBlock) || lowerState.getValue(PART) == LanternMousePart.FLOOR_MOUSE)
+				level.setBlock(pos, state.setValue(PART, LanternMousePart.HANGING_MOUSE), UPDATE_CLIENTS);
+		}
+
+		final boolean powered = level.hasNeighborSignal(pos);
+		if (powered == state.getValue(POWERED)) return;
+		level.setBlock(pos, state.setValue(POWERED, powered), UPDATE_CLIENTS);
+
+		final boolean goUp = state.getValue(PART) == LanternMousePart.HANGING_MOUSE;
+		BlockPos current = pos.mutable();
+		BlockState nextState = null;
+
+		while (true) {
+			current = goUp ? current.above() : current.below();
+			if (!level.isInWorldBounds(current)) break;
+			if (!level.isLoaded(current)) break;
+
+			nextState = level.getBlockState(current);
+
+			if (!(nextState.getBlock() instanceof LanternMousePlushieBlock))
+				break;
+
+			level.setBlock(current, nextState.setValue(POWERED, powered), UPDATE_CLIENTS);
+		}
+	}
+
+	@Override
+	protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
+		super.createBlockStateDefinition(builder);
+		builder.add(PART, POWERED);
+	}
+}

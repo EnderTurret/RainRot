@@ -49,6 +49,7 @@ public final class RItemModels extends ItemModelProvider {
 		simpleBlockItem(RBlocks.NO_SIGNIFICANT_HARASSMENT_PLUSH.value());
 		simpleBlockItem(RBlocks.SEVEN_RED_SUNS_PLUSH.value());
 		simpleBlockItem(RBlocks.SLIVER_OF_STRAW_PLUSH.value());
+		simpleBlockItem(RBlocks.LANTERN_MOUSE_PLUSH.value());
 		simpleBlockItem(RBlocks.MINIATURE_ITERATOR.value());
 	}
 }

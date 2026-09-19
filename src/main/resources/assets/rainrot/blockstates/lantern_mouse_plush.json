@@ -1,0 +1,29 @@
+{
+  "variants": {
+    "powered=false,part=hanging_mouse,facing=east":  { "model": "rainrot:block/lantern_mouse_plush", "y": 90  },
+    "powered=false,part=hanging_mouse,facing=west":  { "model": "rainrot:block/lantern_mouse_plush", "y": 270 },
+    "powered=false,part=hanging_mouse,facing=south": { "model": "rainrot:block/lantern_mouse_plush", "y": 180 },
+    "powered=false,part=hanging_mouse,facing=north": { "model": "rainrot:block/lantern_mouse_plush"           },
+    "powered=false,part=tail,facing=east":  { "model": "rainrot:block/lantern_mouse_plush_tail", "y": 90  },
+    "powered=false,part=tail,facing=west":  { "model": "rainrot:block/lantern_mouse_plush_tail", "y": 270 },
+    "powered=false,part=tail,facing=south": { "model": "rainrot:block/lantern_mouse_plush_tail", "y": 180 },
+    "powered=false,part=tail,facing=north": { "model": "rainrot:block/lantern_mouse_plush_tail"           },
+    "powered=false,part=floor_mouse,facing=east":  { "model": "rainrot:block/lantern_mouse_plush_floor", "y": 90  },
+    "powered=false,part=floor_mouse,facing=west":  { "model": "rainrot:block/lantern_mouse_plush_floor", "y": 270 },
+    "powered=false,part=floor_mouse,facing=south": { "model": "rainrot:block/lantern_mouse_plush_floor", "y": 180 },
+    "powered=false,part=floor_mouse,facing=north": { "model": "rainrot:block/lantern_mouse_plush_floor"           },
+
+    "powered=true,part=hanging_mouse,facing=east":  { "model": "rainrot:block/lantern_mouse_plush_lit", "y": 90  },
+    "powered=true,part=hanging_mouse,facing=west":  { "model": "rainrot:block/lantern_mouse_plush_lit", "y": 270 },
+    "powered=true,part=hanging_mouse,facing=south": { "model": "rainrot:block/lantern_mouse_plush_lit", "y": 180 },
+    "powered=true,part=hanging_mouse,facing=north": { "model": "rainrot:block/lantern_mouse_plush_lit"           },
+    "powered=true,part=tail,facing=east":  { "model": "rainrot:block/lantern_mouse_plush_tail_lit", "y": 90  },
+    "powered=true,part=tail,facing=west":  { "model": "rainrot:block/lantern_mouse_plush_tail_lit", "y": 270 },
+    "powered=true,part=tail,facing=south": { "model": "rainrot:block/lantern_mouse_plush_tail_lit", "y": 180 },
+    "powered=true,part=tail,facing=north": { "model": "rainrot:block/lantern_mouse_plush_tail_lit"           },
+    "powered=true,part=floor_mouse,facing=east":  { "model": "rainrot:block/lantern_mouse_plush_floor_lit", "y": 90  },
+    "powered=true,part=floor_mouse,facing=west":  { "model": "rainrot:block/lantern_mouse_plush_floor_lit", "y": 270 },
+    "powered=true,part=floor_mouse,facing=south": { "model": "rainrot:block/lantern_mouse_plush_floor_lit", "y": 180 },
+    "powered=true,part=floor_mouse,facing=north": { "model": "rainrot:block/lantern_mouse_plush_floor_lit"           }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "rainrot:block/lantern_mouse_plush",
+  "textures": {
+    "1": "rainrot:block/lantern_mouse_lit"
+  }
+}

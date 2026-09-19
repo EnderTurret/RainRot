@@ -16,6 +16,7 @@ import net.enderturret.rainrot.RainRotCommonConfig;
 import net.enderturret.rainrot.block.FluxCondenserBlock;
 import net.enderturret.rainrot.block.InvPlushieBlock;
 import net.enderturret.rainrot.block.IteratorPlushieBlock;
+import net.enderturret.rainrot.block.LanternMousePlushieBlock;
 import net.enderturret.rainrot.block.MiniIteratorBlock;
 import net.enderturret.rainrot.block.PopcornPlantBlock;
 import net.enderturret.rainrot.block.SaintPlushieBlock;
@@ -49,20 +50,11 @@ public final class RBlocks {
 	public static final Holder<Block> NO_SIGNIFICANT_HARASSMENT_PLUSH = REGISTRY.register("no_significant_harassment_plush", () -> new IteratorPlushieBlock(plush(MapColor.COLOR_GREEN), RainRotCommonConfig::spoilHunter));
 	public static final Holder<Block> SEVEN_RED_SUNS_PLUSH = REGISTRY.register("seven_red_suns_plush", () -> new IteratorPlushieBlock(plush(MapColor.COLOR_ORANGE), RainRotCommonConfig::spoilSpearmaster));
 	public static final Holder<Block> SLIVER_OF_STRAW_PLUSH = REGISTRY.register("sliver_of_straw_plush", () -> new IteratorPlushieBlock(plush(MapColor.TERRACOTTA_WHITE), RainRotCommonConfig::spoilChallenge70));
+	public static final Holder<Block> LANTERN_MOUSE_PLUSH = REGISTRY.register("lantern_mouse_plush", () -> new LanternMousePlushieBlock(plush(MapColor.TERRACOTTA_WHITE).lightLevel(state -> state.getValue(LanternMousePlushieBlock.POWERED) ? 6 : 0)));
 	public static final Holder<Block> MINIATURE_ITERATOR = REGISTRY.register("miniature_iterator", () -> new MiniIteratorBlock(props().requiresCorrectToolForDrops().mapColor(MapColor.STONE).sound(SoundType.STONE).strength(3.5F)));
 
 	private static Block.Properties props() {
 		return Block.Properties.of();
-	}
-
-	private static Block.Properties barrier() {
-		return props()
-				.pushReaction(PushReaction.BLOCK)
-				.noLootTable().noOcclusion().sound(SoundType.GLASS).strength(-1F, 3600000.8F).isValidSpawn((_1, _2, _3, _4) -> false);
-	}
-
-	private static Block.Properties core() {
-		return props().mapColor(MapColor.METAL).sound(SoundType.METAL).requiresCorrectToolForDrops().strength(5F, 1200F);
 	}
 
 	private static Block.Properties plush(MapColor color) {

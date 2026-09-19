@@ -55,6 +55,7 @@ public final class RLootTables extends LootTableProvider {
 			dropSelf(RBlocks.NO_SIGNIFICANT_HARASSMENT_PLUSH.value());
 			dropSelf(RBlocks.SEVEN_RED_SUNS_PLUSH.value());
 			dropSelf(RBlocks.SLIVER_OF_STRAW_PLUSH.value());
+			dropSelf(RBlocks.LANTERN_MOUSE_PLUSH.value());
 			dropSelf(RBlocks.MINIATURE_ITERATOR.value());
 		}
 
