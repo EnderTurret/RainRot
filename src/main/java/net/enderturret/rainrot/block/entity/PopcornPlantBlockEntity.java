@@ -51,12 +51,12 @@ public final class PopcornPlantBlockEntity extends BlockEntity {
 	protected void saveAdditional(CompoundTag tag, Provider registries) {
 		super.saveAdditional(tag, registries);
 		if (cooldown > 0)
-			tag.putShort("cooldown", (short) cooldown);
+			tag.putInt("cooldown", cooldown);
 	}
 
 	@Override
 	protected void loadAdditional(CompoundTag tag, Provider registries) {
 		super.loadAdditional(tag, registries);
-		cooldown = tag.getShort("cooldown");
+		cooldown = tag.getInt("cooldown");
 	}
 }
