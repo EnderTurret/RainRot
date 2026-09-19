@@ -1,18 +1,31 @@
 package net.enderturret.rainrot.client;
 
-import org.joml.Quaternionf;
+import org.jetbrains.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.HumanoidModel.ArmPose;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
@@ -32,12 +45,56 @@ public final class ClientEvents {
 	static void registerExtensions(RegisterClientExtensionsEvent e) {
 		e.registerItem(new IClientItemExtensions() {
 			@Override
-			public boolean applyForgeHandTransform(PoseStack poseStack, LocalPlayer player, HumanoidArm arm, ItemStack itemInHand, float partialTick, float equipProcess, float swingProcess) {
-				poseStack.translate(-0.038, -0.038, -0.7);
-				poseStack.mulPose(new Quaternionf().rotateY(Mth.PI / 2).rotateX(25 * Mth.DEG_TO_RAD));
-				poseStack.scale(0.25f, 0.25f, 0.25f);
-				return true;
+			public @Nullable ArmPose getArmPose(LivingEntity entityLiving, InteractionHand hand, ItemStack itemStack) {
+				return ArmPose.EMPTY;
 			}
 		}, RItems.SOLUTION);
+	}
+
+	private static final ResourceLocation SOLUTION_ID = ResourceLocation.fromNamespaceAndPath(RainRot.MOD_ID, "solution");
+
+	@SubscribeEvent
+	static void renderSolutionFirstPerson(RegisterGuiLayersEvent e) {
+		e.registerAboveAll(SOLUTION_ID, ClientEvents::renderSolutionFirstPerson);
+	}
+
+	@SubscribeEvent
+	static void renderSolutionThirdPerson(RenderLivingEvent.Post<LivingEntity, EntityModel<LivingEntity>> e) {
+		final LivingEntity entity = e.getEntity();
+		ItemStack stack;
+		if (!(stack = entity.getMainHandItem()).is(RItems.SOLUTION) && !(stack = entity.getOffhandItem()).is(RItems.SOLUTION)) return;
+
+		final PoseStack pose = e.getPoseStack();
+		pose.pushPose();
+
+		pose.translate(0, entity.getBbHeight() * 1.5f, 0);
+		pose.mulPose(Axis.YP.rotationDegrees(-Mth.lerp(e.getPartialTick(), entity.yHeadRotO, entity.yHeadRot)));
+		//pose.mulPose(Axis.XP.rotationDegrees(Mth.lerp(e.getPartialTick(), entity.xRotO, entity.getXRot())));
+
+		Minecraft.getInstance().getItemRenderer().renderStatic(
+				entity, stack, ItemDisplayContext.GUI, false, pose, e.getMultiBufferSource(),
+				entity.level(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+
+		pose.popPose();
+	}
+
+	private static void renderSolutionFirstPerson(GuiGraphics gui, DeltaTracker partialTick) {
+		if (Minecraft.getInstance().options.hideGui || !Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
+
+		final Player player = Minecraft.getInstance().player;
+		ItemStack stack;
+		if (!(stack = player.getMainHandItem()).is(RItems.SOLUTION) && !(stack = player.getOffhandItem()).is(RItems.SOLUTION)) return;
+
+		final int windowWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
+		final int windowHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
+
+		gui.pose().pushPose();
+		gui.pose().translate(windowWidth / 2, windowHeight / 2, 0);
+		gui.pose().scale(3, 3, 3);
+		gui.pose().translate(-8.1f, -7.9f, 0);
+
+		gui.renderItem(player, stack, 0, 0, 0);
+
+		gui.pose().popPose();
 	}
 }

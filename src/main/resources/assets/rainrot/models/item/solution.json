@@ -1,13 +1,15 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "rainrot:item/solution"
-  },
-  "display": {
-    "thirdperson_righthand": {
-      "rotation": [ 68, 0, 0 ],
-      "translation": [ -6, -3.75, 25],
-      "scale": [ 1.4, 1.4, 1.4 ]
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "rainrot:item/solution"
     }
+  },
+  "perspectives": {
+    "thirdperson_righthand": { "parent": "rainrot:item/solution_empty" },
+    "thirdperson_lefthand": { "parent": "rainrot:item/solution_empty" },
+    "firstperson_righthand": { "parent": "rainrot:item/solution_empty" },
+    "firstperson_lefthand": { "parent": "rainrot:item/solution_empty" }
   }
 }
