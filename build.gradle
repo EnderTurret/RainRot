@@ -1,6 +1,6 @@
 plugins {
     id 'eclipse'
-    id 'net.neoforged.moddev' version '2.0.147'
+    id 'net.neoforged.moddev' version '2.0.148'
 }
 
 version = '1.1.0+1.21.1'
@@ -14,7 +14,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 neoForge {
-    version = '21.1.234'
+    version = '21.1.252'
 
     mods {
         rainrot {
@@ -33,6 +33,9 @@ neoForge {
         client {
             client()
             ideName = 'runRainRotClient'
+            if (rootProject.findProperty('minecraft_username') != null) {
+                programArguments.addAll('--uuid', rootProject.findProperty('minecraft_uuid'), '--username', rootProject.findProperty('minecraft_username'))
+            }
         }
 
         server {
