@@ -104,13 +104,10 @@ public final class ClientEvents {
 		ItemStack stack;
 		if (!(stack = player.getMainHandItem()).is(RItems.SOLUTION) && !(stack = player.getOffhandItem()).is(RItems.SOLUTION)) return;
 
-		final int windowWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
-		final int windowHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
-
 		gui.pose().pushPose();
-		gui.pose().translate(windowWidth / 2, windowHeight / 2, 0);
+		gui.pose().translate((gui.guiWidth() - 15) / 2, (gui.guiHeight() - 15) / 2, 0);
 		gui.pose().scale(3, 3, 3);
-		gui.pose().translate(-8.1f, -7.9f, 0);
+		gui.pose().translate(-5.5, -5.5, 0);
 
 		gui.renderItem(player, stack, 0, 0, 0);
 
