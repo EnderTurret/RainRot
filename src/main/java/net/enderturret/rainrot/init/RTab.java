@@ -30,14 +30,12 @@ import it.unimi.dsi.fastutil.bytes.ByteList;
 
 public final class RTab {
 
-	private static final int CURRENT_SESSION_MISSINGSHARD_MESSAGE;
-	private static final FivePebbsiItem.Reviews CURRENT_SESSION_FIVEPEBBSI_REVIEWS_1;
-	private static final FivePebbsiItem.Reviews CURRENT_SESSION_FIVEPEBBSI_REVIEWS_2;
-	private static final FivePebbsiItem.Reviews CURRENT_SESSION_FIVEPEBBSI_REVIEWS_3;
+	public static final FivePebbsiItem.Reviews CURRENT_SESSION_FIVEPEBBSI_REVIEWS_1;
+	public static final FivePebbsiItem.Reviews CURRENT_SESSION_FIVEPEBBSI_REVIEWS_2;
+	public static final FivePebbsiItem.Reviews CURRENT_SESSION_FIVEPEBBSI_REVIEWS_3;
 
 	static {
 		final Random rand = new Random();
-		CURRENT_SESSION_MISSINGSHARD_MESSAGE = rand.nextInt(24) + 1; // [0, 23] + 1 => [1, 24]
 
 		final ByteList options = IntStream.range(0, FivePebbsiItem.Reviews.MAX)
 				.mapToObj(i -> (byte) i)

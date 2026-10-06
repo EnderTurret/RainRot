@@ -31,8 +31,10 @@ import net.enderturret.rainrot.RainRotCommonConfig;
 import net.enderturret.rainrot.RainRotServerConfig;
 import net.enderturret.rainrot.Spoilable;
 import net.enderturret.rainrot.SpoilerTracker;
+import net.enderturret.rainrot.init.RDataComponents;
 import net.enderturret.rainrot.init.RItems;
 import net.enderturret.rainrot.init.RSoundEvents;
+import net.enderturret.rainrot.init.RTab;
 
 public final class VendingMachineBlock extends WaterloggableDoubleBlock implements Spoilable {
 
@@ -123,12 +125,19 @@ public final class VendingMachineBlock extends WaterloggableDoubleBlock implemen
 
 		if (level.isClientSide) return ItemInteractionResult.SUCCESS;
 
-		final Holder<Item> pick = switch (player.getRandom().nextInt(3)) {
+		final int type = player.getRandom().nextInt(3);
+		final Holder<Item> pick = switch (type) {
 			default -> RItems.FIVE_PEBBSI_CLASSIC;
 			case 1 -> RItems.FIVE_PEBBSI_CRYSTAL;
 			case 2 -> RItems.FIVE_PEBBSI_RUBICON;
 		};
 		final ItemStack pebbsi = new ItemStack(pick);
+		pebbsi.set(RDataComponents.PEBBSI_REVIEWS, switch (type) {
+			default -> RTab.CURRENT_SESSION_FIVEPEBBSI_REVIEWS_1;
+			case 1 -> RTab.CURRENT_SESSION_FIVEPEBBSI_REVIEWS_2;
+			case 2 -> RTab.CURRENT_SESSION_FIVEPEBBSI_REVIEWS_3;
+		});
+
 		if (player.addItem(pebbsi)) {
 			stack.shrink(currencyCount);
 			level.playSound(null, pos, RSoundEvents.VENDING_MACHINE_DISPENSE.value(), SoundSource.PLAYERS, 1, 0.9F + 0.15F * level.random.nextFloat());
