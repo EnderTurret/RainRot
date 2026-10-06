@@ -12,6 +12,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel.ArmPose;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -19,6 +20,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -30,6 +33,8 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
 import net.enderturret.rainrot.RainRot;
+import net.enderturret.rainrot.block.entity.LanternMouseBlockEntity;
+import net.enderturret.rainrot.init.RBlocks;
 import net.enderturret.rainrot.init.RDataComponents;
 import net.enderturret.rainrot.init.RItems;
 
@@ -39,6 +44,20 @@ public final class ClientEvents {
 	@SubscribeEvent
 	static void registerItemColors(RegisterColorHandlersEvent.Item e) {
 		e.register((stack, index) -> 0xFF000000 | stack.getOrDefault(RDataComponents.COLOR, 0xFFFFFF), RItems.DATA_PEARL.value());
+		e.register((stack, index) -> 0xFF000000 | DyedItemColor.getOrDefault(stack, 0xFFFFFF), RBlocks.LANTERN_MOUSE_PLUSH.value());
+	}
+
+	@SubscribeEvent
+	static void registerBlockColors(RegisterColorHandlersEvent.Block e) {
+		e.register((state, level, pos, index) -> {
+			if (level != null && pos != null) {
+				final BlockEntity blockEntity = level.getBlockEntity(pos);
+				if (blockEntity instanceof LanternMouseBlockEntity mouse)
+					return 0xFF000000 | mouse.getColor();
+			}
+
+			return 0xFFFFFFFF;
+		}, RBlocks.LANTERN_MOUSE_PLUSH.value());
 	}
 
 	@SubscribeEvent

@@ -7,6 +7,7 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.BlockLootSubProvider;
@@ -14,9 +15,13 @@ import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.util.ProblemReporter.Collector;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.ValidationContext;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
 import net.enderturret.rainrot.init.RBlocks;
 
@@ -55,8 +60,15 @@ public final class RLootTables extends LootTableProvider {
 			dropSelf(RBlocks.NO_SIGNIFICANT_HARASSMENT_PLUSH.value());
 			dropSelf(RBlocks.SEVEN_RED_SUNS_PLUSH.value());
 			dropSelf(RBlocks.SLIVER_OF_STRAW_PLUSH.value());
-			dropSelf(RBlocks.LANTERN_MOUSE_PLUSH.value());
 			dropSelf(RBlocks.MINIATURE_ITERATOR.value());
+
+			add(RBlocks.LANTERN_MOUSE_PLUSH.value(), LootTable.lootTable().withPool(applyExplosionCondition(
+					RBlocks.LANTERN_MOUSE_PLUSH.value(),
+					LootPool.lootPool()
+					.setRolls(ConstantValue.exactly(1))
+					.add(LootItem.lootTableItem(RBlocks.LANTERN_MOUSE_PLUSH.value())
+							.apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+									.include(DataComponents.DYED_COLOR))))));
 		}
 
 		@Override
