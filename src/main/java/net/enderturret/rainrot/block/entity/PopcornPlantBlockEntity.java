@@ -32,6 +32,7 @@ public final class PopcornPlantBlockEntity extends BlockEntity {
 	// Note: only the upper half ticks.
 	public static void serverTick(Level level, BlockPos pos, BlockState state, PopcornPlantBlockEntity plant) {
 		if (plant.cooldown > 0) {
+			plant.setChanged();
 			if (--plant.cooldown == 0)
 				PopcornPlantBlock.setStateFromTop(level, pos, state, PopcornPlantState.CLOSED);
 		} else if (plant.soundTicks > 0) {
