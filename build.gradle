@@ -1,6 +1,7 @@
 plugins {
     id 'eclipse'
     id 'net.neoforged.moddev' version '2.0.148'
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.0'
 }
 
 version = '1.1.0+1.21.1'
@@ -50,6 +51,38 @@ neoForge {
         }
     }
 }
+
+publishMods {
+    changelog = providers.fileContents(rootProject.getLayout().projectDirectory.file("changelog.md")).asText
+    type = STABLE
+    modLoaders.add("neoforge")
+    displayName = "${project.version}"
+
+    dryRun = true
+
+    curseforge {
+        accessToken = providers.gradleProperty('CURSEFORGE_API_KEY')
+        projectId = '1165319'
+        changelogType = 'markdown'
+
+        minecraftVersionList('1.21.1')
+        javaVersions.add(JavaVersion.VERSION_21)
+
+        client = true
+        server = true
+    }
+
+    modrinth {
+        accessToken = providers.gradleProperty('MODRINTH_API_KEY')
+        projectId = 'irVQr5R8'
+
+        minecraftVersionList('1.21.1')
+
+        environment = CLIENT_AND_SERVER
+    }
+}
+
+publishMods.file = jar.archiveFile
 
 tasks.named('jar', Jar).configure {
     manifest {
