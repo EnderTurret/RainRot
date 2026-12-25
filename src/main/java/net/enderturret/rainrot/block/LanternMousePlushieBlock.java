@@ -13,6 +13,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
@@ -53,13 +54,33 @@ public class LanternMousePlushieBlock extends WaterloggableHorizontalDirectional
 
 		switch (ctx.getClickedFace()) {
 			case UP -> base = base.setValue(PART, LanternMousePart.FLOOR_MOUSE);
-			case DOWN -> base = base.setValue(PART, LanternMousePart.HANGING_MOUSE);
-			default -> {
-				final BlockState upState = ctx.getLevel().getBlockState(ctx.getClickedPos().above());
-				if (upState.getBlock() instanceof LanternMousePlushieBlock && upState.getValue(PART) != LanternMousePart.FLOOR_MOUSE)
-					base = base.setValue(PART, LanternMousePart.HANGING_MOUSE);
+			case DOWN -> {
+				// Double-check we don't need to become a tail before we place a hanging mouse.
+				final BlockState downState = ctx.getLevel().getBlockState(ctx.getClickedPos().below());
+				if (downState.getBlock() instanceof LanternMousePlushieBlock && downState.getValue(PART) != LanternMousePart.FLOOR_MOUSE)
+					base = base.setValue(PART, LanternMousePart.TAIL);
 				else
-					base = base.setValue(PART, LanternMousePart.FLOOR_MOUSE);
+					base = base.setValue(PART, LanternMousePart.HANGING_MOUSE);
+			}
+			default -> {
+				LanternMousePart part = LanternMousePart.FLOOR_MOUSE;
+
+				final BlockState downState = ctx.getLevel().getBlockState(ctx.getClickedPos().below());
+				final BlockState upState = ctx.getLevel().getBlockState(ctx.getClickedPos().above());
+
+				// If there's a hanging mouse or tail below us, we need to be a tail.
+				if (downState.getBlock() instanceof LanternMousePlushieBlock && downState.getValue(PART) != LanternMousePart.FLOOR_MOUSE)
+					part = LanternMousePart.TAIL;
+
+				// If there's a hanging mouse or tail above us, we need to be a hanging mouse.
+				else if (upState.getBlock() instanceof LanternMousePlushieBlock && upState.getValue(PART) != LanternMousePart.FLOOR_MOUSE)
+					part = LanternMousePart.HANGING_MOUSE;
+
+				// If there's a solid block above us, we should be a hanging mouse.
+				else if (upState.isFaceSturdy(ctx.getLevel(), ctx.getClickedPos().above(), Direction.DOWN, SupportType.CENTER))
+					part = LanternMousePart.HANGING_MOUSE;
+
+				base = base.setValue(PART, part);
 			}
 		}
 
@@ -68,7 +89,7 @@ public class LanternMousePlushieBlock extends WaterloggableHorizontalDirectional
 
 	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-		if (state.getValue(PART) != LanternMousePart.HANGING_MOUSE) return;
+		if (state.getValue(PART) == LanternMousePart.FLOOR_MOUSE) return;
 
 		final BlockState upperState = level.getBlockState(pos.above());
 		if (upperState.getBlock() instanceof LanternMousePlushieBlock && upperState.getValue(PART) == LanternMousePart.HANGING_MOUSE)
@@ -77,6 +98,7 @@ public class LanternMousePlushieBlock extends WaterloggableHorizontalDirectional
 
 	@Override
 	protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+		// Check if we're a tail and the part below is no longer a hanging mouse.
 		if (state.getValue(PART) == LanternMousePart.TAIL) {
 			final BlockState lowerState = level.getBlockState(pos.below());
 			if (!(lowerState.getBlock() instanceof LanternMousePlushieBlock) || lowerState.getValue(PART) == LanternMousePart.FLOOR_MOUSE)
