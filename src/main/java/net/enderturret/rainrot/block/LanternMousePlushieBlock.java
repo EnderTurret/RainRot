@@ -52,6 +52,11 @@ public class LanternMousePlushieBlock extends WaterloggableHorizontalDirectional
 	}
 
 	@Override
+	protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+		return Shapes.empty();
+	}
+
+	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
 		BlockState base = super.getStateForPlacement(ctx).setValue(POWERED, false);
 
