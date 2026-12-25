@@ -155,15 +155,21 @@ public class LanternMousePlushieBlock extends WaterloggableHorizontalDirectional
 
 	@Override
 	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-		if (stack.getItem() instanceof DyeItem dye) {
-			final BlockEntity blockEntity = level.getBlockEntity(pos);
-			if (blockEntity instanceof LanternMouseBlockEntity mouse)
+		if (!(stack.getItem() instanceof DyeItem dye)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+
+		final BlockEntity blockEntity = level.getBlockEntity(pos);
+		int color = blockEntity instanceof LanternMouseBlockEntity mouse ? mouse.getColor() : 0xFFFFFF;
+
+		// Apply the color change to every mouse in the chain which has the same color as the one being dyed.
+		// (This makes dying longer chains less tedious.)
+		final BlockPos topPos = findLanternMouseTop(state, level, pos);
+		forEachInChain(state, level, topPos, (_level, _pos, _state) -> {
+			final BlockEntity _blockEntity = level.getBlockEntity(_pos);
+			if (_blockEntity instanceof LanternMouseBlockEntity mouse && mouse.getColor() == color)
 				mouse.mergeColor(dye);
+		});
 
-			return ItemInteractionResult.sidedSuccess(level.isClientSide());
-		}
-
-		return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+		return ItemInteractionResult.sidedSuccess(level.isClientSide());
 	}
 
 	@Override
