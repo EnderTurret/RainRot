@@ -1,5 +1,8 @@
 package net.enderturret.rainrot.block;
 
+import org.apache.commons.lang3.function.TriConsumer;
+import org.apache.commons.lang3.mutable.MutableBoolean;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -64,6 +67,7 @@ public class LanternMousePlushieBlock extends WaterloggableHorizontalDirectional
 			}
 			default -> {
 				LanternMousePart part = LanternMousePart.FLOOR_MOUSE;
+				boolean powered = false;
 
 				final BlockState downState = ctx.getLevel().getBlockState(ctx.getClickedPos().below());
 				final BlockState upState = ctx.getLevel().getBlockState(ctx.getClickedPos().above());
@@ -73,14 +77,16 @@ public class LanternMousePlushieBlock extends WaterloggableHorizontalDirectional
 					part = LanternMousePart.TAIL;
 
 				// If there's a hanging mouse or tail above us, we need to be a hanging mouse.
-				else if (upState.getBlock() instanceof LanternMousePlushieBlock && upState.getValue(PART) != LanternMousePart.FLOOR_MOUSE)
+				else if (upState.getBlock() instanceof LanternMousePlushieBlock && upState.getValue(PART) != LanternMousePart.FLOOR_MOUSE) {
 					part = LanternMousePart.HANGING_MOUSE;
+					powered |= upState.getValue(POWERED);
+				}
 
 				// If there's a solid block above us, we should be a hanging mouse.
 				else if (upState.isFaceSturdy(ctx.getLevel(), ctx.getClickedPos().above(), Direction.DOWN, SupportType.CENTER))
 					part = LanternMousePart.HANGING_MOUSE;
 
-				base = base.setValue(PART, part);
+				base = base.setValue(PART, part).setValue(POWERED, powered);
 			}
 		}
 
@@ -105,26 +111,41 @@ public class LanternMousePlushieBlock extends WaterloggableHorizontalDirectional
 				level.setBlock(pos, state.setValue(PART, LanternMousePart.HANGING_MOUSE), UPDATE_CLIENTS);
 		}
 
-		final boolean powered = level.hasNeighborSignal(pos);
-		if (powered == state.getValue(POWERED)) return;
-		level.setBlock(pos, state.setValue(POWERED, powered), UPDATE_CLIENTS);
+		// Check if we need to adjust the power status of any mice.
+		final BlockPos topPos = findLanternMouseTop(state, level, pos);
+		final MutableBoolean powered = new MutableBoolean(false);
 
-		final boolean goUp = state.getValue(PART) == LanternMousePart.HANGING_MOUSE;
-		BlockPos current = pos.mutable();
-		BlockState nextState = null;
+		// Ideally we would exit early for powered mice, but it would increase the complexity of this method for likely little performance gain.
+		forEachInChain(state, level, topPos, (_level, _pos, _state) -> powered.setValue(powered.booleanValue() || _level.hasNeighborSignal(_pos)));
 
-		while (true) {
-			current = goUp ? current.above() : current.below();
-			if (!level.isInWorldBounds(current)) break;
-			if (!level.isLoaded(current)) break;
+		forEachInChain(state, level, topPos, (_level, _pos, _state) -> {
+			if (powered.booleanValue() != _state.getValue(POWERED))
+				_level.setBlock(_pos, _state.setValue(POWERED, powered.booleanValue()), UPDATE_CLIENTS);
+		});
+	}
 
-			nextState = level.getBlockState(current);
+	private static BlockPos findLanternMouseTop(BlockState state, Level level, BlockPos pos) {
+		if (state.getValue(PART) == LanternMousePart.FLOOR_MOUSE) return pos;
 
-			if (!(nextState.getBlock() instanceof LanternMousePlushieBlock))
-				break;
+		BlockPos current = pos.mutable().above();
+		BlockState temp;
+		for (; (temp = level.getBlockState(current)).getBlock() instanceof LanternMousePlushieBlock && temp.getValue(PART) != LanternMousePart.FLOOR_MOUSE; current = current.above());
 
-			level.setBlock(current, nextState.setValue(POWERED, powered), UPDATE_CLIENTS);
+		// The moment we break out of the loop is the moment that the block at `current` is not a lantern mouse part.
+		return current.below();
+	}
+
+	private static void forEachInChain(BlockState state, Level level, BlockPos topPos, TriConsumer<Level, BlockPos, BlockState> function) {
+		if (state.getValue(PART) == LanternMousePart.FLOOR_MOUSE) {
+			function.accept(level, topPos, state);
+			return;
 		}
+
+		BlockPos current = topPos.mutable();
+		BlockState nextState;
+
+		for (; (nextState = level.getBlockState(current)).getBlock() instanceof LanternMousePlushieBlock && nextState.getValue(PART) != LanternMousePart.FLOOR_MOUSE; current = current.below())
+			function.accept(level, current, nextState);
 	}
 
 	@Override
