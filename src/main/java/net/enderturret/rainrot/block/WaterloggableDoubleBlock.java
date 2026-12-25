@@ -11,6 +11,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -30,16 +31,17 @@ public abstract class WaterloggableDoubleBlock extends WaterloggableHorizontalDi
 	@Override
 	protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
 		final DoubleBlockHalf half = state.getValue(HALF);
-		if (direction.getAxis() != Direction.Axis.Y || half == DoubleBlockHalf.LOWER != (direction == Direction.UP)) {
+		if (direction.getAxis() != Direction.Axis.Y || half == DoubleBlockHalf.LOWER != (direction == Direction.UP))
 			return half == DoubleBlockHalf.LOWER && direction == Direction.DOWN && !state.canSurvive(level, pos) ? Blocks.AIR.defaultBlockState() : super.updateShape(state, direction, neighborState, level, pos, neighborPos);
-		} else {
+		else
 			return neighborState.getBlock() == this && neighborState.getValue(HALF) != half ? neighborState.setValue(HALF, half) : Blocks.AIR.defaultBlockState();
-		}
 	}
 
 	@Override
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-		if (!level.isClientSide && (player.isCreative() || !player.hasCorrectToolForDrops(state, level, pos))) {
+		if (level.isClientSide) return super.playerWillDestroy(level, pos, state, player);
+
+		if ((player.isCreative() || !player.hasCorrectToolForDrops(state, level, pos))) {
 			if (state.getValue(HALF) == DoubleBlockHalf.UPPER) {
 				final BlockPos neighborPos = pos.below();
 				final BlockState neighborState = level.getBlockState(neighborPos);
@@ -49,9 +51,15 @@ public abstract class WaterloggableDoubleBlock extends WaterloggableHorizontalDi
 					level.levelEvent(player, 2001, neighborPos, Block.getId(neighborState));
 				}
 			}
-		}
+		} else
+			dropResources(state, level, pos, null, player, player.getMainHandItem());
 
 		return super.playerWillDestroy(level, pos, state, player);
+	}
+
+	@Override
+	public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, BlockEntity blockEntity, ItemStack tool) {
+		super.playerDestroy(level, player, pos, Blocks.AIR.defaultBlockState(), blockEntity, tool);
 	}
 
 	@Override
